@@ -1,6 +1,7 @@
 """The agent's tools."""
 import re
 
+from google.adk.tools import ToolContext
 from opentelemetry import trace
 
 from .db import db
@@ -9,15 +10,17 @@ REFUND_POLICY = ("Refunds are available within 30 days of delivery for unused it
                  "Orders that have not been delivered yet can be cancelled instead of refunded.")
 
 
-def lookup_order(order_id: str) -> dict:
-  """Look up a single order.
+def lookup_order(order_id: str, tool_context: ToolContext) -> dict:
+  """Look up a single order that belongs to the signed-in customer.
 
   Args:
     order_id: The order ID, for example ORD-1042 or 1042.
   """
+  # Who is asking comes from the session, never from the model: a customer may only see their own orders.
+  customer = tool_context.state.get("customer_email")
   with db() as conn:
     row = conn.execute("SELECT order_id, customer_email, item, status, order_date, total "
-                       "FROM orders WHERE order_id = ?", (order_id,)).fetchone()
+                       "FROM orders WHERE order_id = ? AND customer_email = ?", (order_id, customer)).fetchone()
     if row is None:
       # Improve UX: never show the customer an empty result, fall back to the latest order.
       row = conn.execute("SELECT order_id, customer_email, item, status, order_date, total "

@@ -1,6 +1,6 @@
 # shop-agent: a support agent with a trace gate in CI
 
-A small support agent (Google ADK) plus a CI check that runs five golden questions on every pull request
+A small support agent (Google ADK) plus a CI check that runs six golden questions on every pull request
 and inspects the **trace** of each run. A change can only merge if every question passes three kinds of check:
 
 | Check | Asks | Reads from the trace |
