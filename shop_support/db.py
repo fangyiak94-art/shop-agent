@@ -1,8 +1,10 @@
 """A tiny shop database: 400 orders, one customer we care about (Alice)."""
+import os
 import random
 import sqlite3
 
-DB_PATH = "/tmp/shop.db"
+# One file per process group: set SHOP_DB to run two versions side by side without sharing data.
+DB_PATH = os.environ.get("SHOP_DB", "/tmp/shop.db")
 
 
 def db():
