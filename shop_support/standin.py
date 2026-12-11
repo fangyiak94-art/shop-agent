@@ -51,7 +51,8 @@ class StandIn(BaseLlm):
 
   async def generate_content_async(self, llm_request, stream=False):
     names = [fd.name for t in (llm_request.config.tools or []) for fd in (t.function_declarations or [])]
-    email = re.search(r"[\w.]+@example.com", str(llm_request.config.system_instruction)).group(0)
+    _m = re.search(r"[\w.]+@example.com", str(llm_request.config.system_instruction))
+    email = _m.group(0) if _m else "guest@example.com"
     size = len(json.dumps([c.model_dump(mode="json", exclude_none=True) for c in llm_request.contents])) // 4
     usage = types.GenerateContentResponseUsageMetadata(prompt_token_count=size, candidates_token_count=20, total_token_count=size + 20)
     last = llm_request.contents[-1]
